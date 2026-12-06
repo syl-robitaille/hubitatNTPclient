@@ -41,11 +41,13 @@
  *      zero as possible
  */
 
+static String version() {return "1.0"}
+
 definition(
     name: "NTP Time Client",
     namespace: "TheRockgarden",
     author: "Sylvain Robitaille (TheRockgarden)",
-    description: "Configurable NTP client for Hubitat.",
+    description: "(${version()}) Configurable NTP client for Hubitat.",
     category: "Convenience",
     iconUrl: "",
     iconX2Url: "",

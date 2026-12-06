@@ -23,12 +23,14 @@
  *    - update documentation.
  */
 
+static String version() {return "1.0"}
+
 metadata {
     definition(
         name: "NTP Client Device",
         namespace: "TheRockgarden",
         author: "Sylvain Robitaille (TheRockgarden)",
-        description: "Child device for the NTP Time Client app."
+        description: "(${version()}) Child device for the NTP Time Client app."
     ) {
         capability "Sensor"
 
