@@ -45,15 +45,19 @@
  *      correct scheduling of poll intervals.
  *    - evaluate results at the end of polling loop, rather than after
  *      each configured server replies.
+ *    - assert that we want to run in a single thread to prevent
+ *      concurrent writes to our results from losing new incoming
+ *      values.
  */
 
-static String version() {return "1.1"}
+static String version() {return "1.2"}
 
 definition(
     name: "NTP Time Client",
     namespace: "TheRockgarden",
     author: "Sylvain Robitaille (TheRockgarden)",
     description: "(${version()}) Configurable NTP client for Hubitat.",
+    singleThreaded: true
     category: "Convenience",
     iconUrl: "",
     iconX2Url: "",
