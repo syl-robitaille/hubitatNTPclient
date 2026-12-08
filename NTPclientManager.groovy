@@ -420,8 +420,10 @@ def ntpResponseReceived(
     Integer leapCode,
     boolean valid
 ) {
+    def server = getConfiguredServers().find { serverDni(it) == dni }
     def result = [
         label: label,
+        preferred: server?.preferred == true,
         host: host,
         port: port,
         offsetMs: offsetMs,
