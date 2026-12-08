@@ -527,11 +527,6 @@ private void evaluateCorrection() {
         return
     }
 
-    /*
-     * offset the timeout that we waited for
-     * before evaluating our results
-     */
-    correctionMs += (timeoutSeconds * 1000L)
     applyCorrection(selected, correctionMs)
 }
 
