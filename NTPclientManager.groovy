@@ -384,10 +384,6 @@ def pollNow() {
     servers.each { server ->
         def child = getChildDevice(serverDni(server))
 
-        /*
-         * zero out the previous result
-         */
-        recordResult(child.dni, null)
         if (child) {
             child.poll()
         }
