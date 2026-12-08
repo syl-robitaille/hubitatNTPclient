@@ -43,6 +43,8 @@
  * 2026-12-07 - Sylvain Robitaille
  *    - with thanks to "hubitrep" from the Hubitate Community Forum,
  *      correct scheduling of poll intervals.
+ *    - evaluate results at the end of polling loop, rather than after
+ *      each configured server replies.
  */
 
 static String version() {return "1.1"}
@@ -382,10 +384,19 @@ def pollNow() {
     servers.each { server ->
         def child = getChildDevice(serverDni(server))
 
+        /*
+         * zero out the previous result
+         */
+        recordResult(child.dni, null)
         if (child) {
             child.poll()
         }
     }
+    /*
+     * wait timeoutSeconds for all configured servers to respond,
+     * then evaluate the results.
+     */
+    runIn(timeoutSeconds, "evaluateCorrection")
 }
 
 def serverTimedOut(String dni) {
@@ -423,7 +434,6 @@ def ntpResponseReceived(
 
     logDebug "Received NTP result from ${label}: valid=${valid}, offset=${offsetMs} ms, delay=${roundTripMs} ms, stratum=${stratum}."
     recordResult(dni, result)
-    evaluateCorrection()
 }
 
 private void recordResult(String dni, Map result) {
@@ -521,6 +531,11 @@ private void evaluateCorrection() {
         return
     }
 
+    /*
+     * offset the timeout that we waited for
+     * before evaluating our results
+     */
+    correctionMs += (timeoutSeconds * 1000L)
     applyCorrection(selected, correctionMs)
 }
 
