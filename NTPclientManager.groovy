@@ -57,7 +57,7 @@ definition(
     namespace: "TheRockgarden",
     author: "Sylvain Robitaille (TheRockgarden)",
     description: "(${version()}) Configurable NTP client for Hubitat.",
-    singleThreaded: true
+    singleThreaded: true,
     category: "Convenience",
     iconUrl: "",
     iconX2Url: "",
