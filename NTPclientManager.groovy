@@ -39,9 +39,13 @@
  *    - Post the time adjustment in the web API call
  *    - add a calculated delay, to try to get the offset as close to
  *      zero as possible
+ * 
+ * 2026-12-07 - Sylvain Robitaille
+ *    - with thanks to "hubitrep" from the Hubitate Community Forum,
+ *      correct scheduling of poll intervals.
  */
 
-static String version() {return "1.0"}
+static String version() {return "1.1"}
 
 definition(
     name: "NTP Time Client",
@@ -358,8 +362,11 @@ private String serverDni(Map server) {
 private void schedulePolling() {
     def minutes = safeInt(settings.pollMinutes, 15)
 
-    schedule("0 */${minutes} * * * ?", "pollNow")
-    runIn(minutes * 60, "pollNow")
+    String cron =
+    minutes < 60   ? "0 */${minutes} * * * ?" :
+    minutes < 1440 ? "0 0 */${minutes.intdiv(60)} * * ?" :
+                     "0 0 0 * * ?"
+    schedule(cron, "pollNow")
 }
 
 def pollNow() {
@@ -379,8 +386,6 @@ def pollNow() {
             child.poll()
         }
     }
-
-    runIn(safeInt(settings.pollMinutes, 15) * 60, "pollNow")
 }
 
 def serverTimedOut(String dni) {
