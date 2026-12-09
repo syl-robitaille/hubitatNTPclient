@@ -58,7 +58,7 @@
  *      settle.
  */
 
-static String version() {return "1.3"}
+static String version() {return "1.4"}
 
 definition(
     name: "NTP Time Client",
