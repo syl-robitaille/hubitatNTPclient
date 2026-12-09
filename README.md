@@ -100,6 +100,7 @@ mode.  This is strictly an NTP client.
 ## TODO
 
 - Better handle loss of query ability with a configured NTP server.
+- Examine server agreement check; is that working as intended?
 
 ## Acknowledgements
 
