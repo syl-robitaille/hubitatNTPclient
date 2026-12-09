@@ -48,15 +48,22 @@
  *    - assert that we want to run in a single thread to prevent
  *      concurrent writes to our results from losing new incoming
  *      values.
+ * 
+ * 2026-12-08 - Sylvain Robitaille
+ *    - set singleInstance in our definition to true, to keep from
+ *      having multiple competing instances.
+ *    - use hubStartupHandler() to ensure we're properly initialized
+ *      after the hub boots.
  */
 
-static String version() {return "1.2"}
+static String version() {return "1.3"}
 
 definition(
     name: "NTP Time Client",
     namespace: "TheRockgarden",
     author: "Sylvain Robitaille (TheRockgarden)",
     description: "(${version()}) Configurable NTP client for Hubitat.",
+    singleInstance: true,
     singleThreaded: true,
     category: "Convenience",
     iconUrl: "",
@@ -247,6 +254,10 @@ def mainPage() {
             )
         }
     }
+}
+
+def hubStartupHandler() {
+    updated()
 }
 
 def installed() {
