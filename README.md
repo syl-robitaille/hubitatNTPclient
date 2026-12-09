@@ -20,8 +20,7 @@ diagnostic metrics, and optionally correct the hub clock when it drifts.
 
 ## What it does
 
-- Queries each configured NTP server over UDP using a client-only request:w
-.
+- Queries each configured NTP server over UDP using a client-only request
 - Creates one child device per server and reports:
   - clock offset and round-trip delay
   - jitter across recent polls
@@ -98,9 +97,13 @@ mode.  This is strictly an NTP client.
 | Hub time is off by whole hours | Time zone mismatch. |
 | `OS process execution is not allowed` | Firmware is newer than when the updateSystemTime() internal method became restricted.  Enable `Use experimental local Hubitat endpoint` to use the web API. |
 
+## TODO
+
+- Better handle loss of query ability with a configured NTP server.
+
 ## Acknowledgements
 
-Thanks to the Hubitat community for pointing me to the web API and working out the needed request format.
+Thanks to members of the Hubitat community (hubitrep and anne.hubitat) for pointing me to the web API and working out the needed request format.
 
 ## License
 
