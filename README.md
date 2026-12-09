@@ -46,7 +46,7 @@ mode.  This is strictly an NTP client.
 | Setting | Meaning |
 |---|---|
 | Site name | An arbitrary string to identify your site. |
-| Poll interval | How often servers are queried. |
+| Poll interval | How often servers are queried.  Values > 60 minutes are rounded to the hour. |
 | Response timeout | A timeout beyond which we stop waiting for a response from a given NTP server. |
 | Log level | What level of logging we should be sending. |
 | NTP server [1-4] | NTP servers to poll. The app creates one child device for each. One can be selected as the *preferred correction source*, in which case it can take precedence over the others. |
