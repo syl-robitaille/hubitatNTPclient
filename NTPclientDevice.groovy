@@ -21,18 +21,31 @@
  * 
  * 2026-12-06 - Sylvain Robitaille
  *    - update documentation.
+ * 
+ * 2026-12-08 - Sylvain Robitaille
+ *    - set singleThreaded to true, to ensure that only one
+ *      instance of this driver is running for each device.
+ *    - and Initialize capability and initialize() handler
+ *      to be sure that we're starting in a known state when
+ *      the hub boots.
+ *    - process incoming replies iff we currently have
+ *      a request pending.
+ *    - submit a request to our server iff we don't already
+ *      have one pending.
  */
 
-static String version() {return "1.0"}
+static String version() {return "1.1"}
 
 metadata {
     definition(
         name: "NTP Client Device",
         namespace: "TheRockgarden",
         author: "Sylvain Robitaille (TheRockgarden)",
-        description: "(${version()}) Child device for the NTP Time Client app."
+        description: "(${version()}) Child device for the NTP Time Client app.",
+        singleThreaded: true
     ) {
         capability "Sensor"
+        capability "Initialize"
 
         attribute "status", "string"
         attribute "server", "string"
@@ -60,6 +73,11 @@ metadata {
     }
 }
 
+def initialize() {
+    state.consecutiveFailures = 0
+    sendEvent(name: "consecutiveFailures", value: state.consecutiveFailures)
+}
+
 def configureServer(Map server) {
     state.host = server.host
     state.port = server.port ?: 123
@@ -76,59 +94,63 @@ def poll() {
         return
     }
 
-    def request = buildNtpRequest()
-    def timeout = parentTimeoutSeconds()
+    if (!state.pending) {
+        def request = buildNtpRequest()
+        def timeout = parentTimeoutSeconds()
 
-    state.pending = true
-    state.requestedAt = now()
-    state.t1Ntp = requestTimestamp
+        state.pending = true
+        state.requestedAt = now()
+        state.t1Ntp = requestTimestamp
 
-    sendEvent(name: "status", value: "querying")
+        sendEvent(name: "status", value: "querying")
 
-    def hexPacket = request.encodeHex().toString()
+        def hexPacket = request.encodeHex().toString()
 
-    def action = new hubitat.device.HubAction(
-        hexPacket,
-        hubitat.device.Protocol.LAN,
-        [
-            type: hubitat.device.HubAction.Type.LAN_TYPE_UDPCLIENT,
-            destinationAddress: "${state.host}:${state.port}",
-            encoding: hubitat.device.HubAction.Encoding.HEX_STRING,
-            callback: "parseNtpResponse"
-        ]
-    )
+        def action = new hubitat.device.HubAction(
+            hexPacket,
+            hubitat.device.Protocol.LAN,
+            [
+                type: hubitat.device.HubAction.Type.LAN_TYPE_UDPCLIENT,
+                destinationAddress: "${state.host}:${state.port}",
+                encoding: hubitat.device.HubAction.Encoding.HEX_STRING,
+                callback: "parseNtpResponse"
+            ]
+        )
 
-    sendHubCommand(action)
+        sendHubCommand(action)
 
-    runIn(timeout, "markTimedOut")
+        runIn(timeout, "markTimedOut")
 
-    logDebug "Sent NTP client request to ${state.host}:${state.port}."
+        logDebug "Sent NTP client request to ${state.host}:${state.port}."
+    }
 }
 
 void parseNtpResponse(String message) {
-    state.pending = false
-    unschedule("markTimedOut")
+    if (state.pending) {
+        state.pending = false
+        unschedule("markTimedOut")
 
-    try {
-        def lanMessage = parseLanMessage(message)
-        def payload = lanMessage?.payload
+        try {
+            def lanMessage = parseLanMessage(message)
+            def payload = lanMessage?.payload
 
-        if (!payload) {
-            reportFailure("Empty response payload.")
-            return
+            if (!payload) {
+                reportFailure("Empty response payload.")
+                return
+            }
+
+            byte[] packet = decodePayload(payload)
+
+            if (!packet || packet.length < 48) {
+                reportFailure("Response was shorter than the 48-byte NTP header.")
+                return
+            }
+
+            processNtpPacket(packet)
         }
-
-        byte[] packet = decodePayload(payload)
-
-        if (!packet || packet.length < 48) {
-            reportFailure("Response was shorter than the 48-byte NTP header.")
-            return
+        catch (Exception e) {
+            reportFailure("Unable to process NTP response: ${e.message}")
         }
-
-        processNtpPacket(packet)
-    }
-    catch (Exception e) {
-        reportFailure("Unable to process NTP response: ${e.message}")
     }
 }
 
