@@ -54,6 +54,8 @@
  *      having multiple competing instances.
  *    - use hubStartupHandler() to ensure we're properly initialized
  *      after the hub boots.
+ *    - delay the startup polling cycle, to give the hub a chance to
+ *      settle.
  */
 
 static String version() {return "1.3"}
@@ -282,7 +284,7 @@ def initialize() {
     subscribeToChildren()
     schedulePolling()
 
-    pollNow()
+    runIn(timeoutSeconds, "pollNow")
 }
 
 private void subscribeToChildren() {
